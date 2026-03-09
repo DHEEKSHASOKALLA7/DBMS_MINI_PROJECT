@@ -1,0 +1,457 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="container-fluid">
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card bg-info text-white">
+        <div class="card-body">
+          <h2>📚 Project Documentation - Disaster Response Management System</h2>
+          <p class="mb-0">Complete database schema, ER diagram, normalization, and feature overview</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ER Diagram Section -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h4>📊 ER Diagram (Entity Relationship Model)</h4>
+        </div>
+        <div class="card-body">
+          <div class="alert alert-info">
+            <strong>Key Entities:</strong> EMERGENCY_EVENT, AFFECTED_AREA, AFFECTED_INDIVIDUAL, TASK, TEAM, EVACUATION, RESOURCES, DONATION
+          </div>
+          <div class="mermaid text-center" style="background: white;">
+erDiagram
+    EMERGENCY_EVENT ||--o{ AFFECTED_AREA : "has"
+    AFFECTED_AREA ||--o{ AFFECTED_INDIVIDUAL : "contains"
+    AFFECTED_AREA ||--o{ DONATION : "receives"
+    AFFECTED_AREA ||--o{ EVACUATION : "evacuates_from"
+    TASK ||--o{ TEAM : "assigned_to"
+    TEAM ||--o{ EVACUATION : "conducts"
+    TEAM ||--o{ RESOURCES : "has"
+    EMERGENCY_EVENT ||--o{ EVENT_RESPONSE : "requires"
+    TASK ||--o{ EVENT_RESPONSE : "responds_to"
+    
+    EMERGENCY_EVENT {
+        int EMG_ID PK
+        varchar DISASTER_TYPE
+        date START_DATE
+    }
+    AFFECTED_AREA {
+        int AREA_ID PK
+        int POPULATION
+        varchar LOCATION
+        varchar DAMAGE_EXTENT
+        int EMG_ID FK
+    }
+    AFFECTED_INDIVIDUAL {
+        int INDIVIDUAL_ID PK
+        varchar NAME
+        varchar INJURY_TYPE
+        varchar SEVERITY
+        int AREA_ID FK
+    }
+    TASK {
+        int TASK_ID PK
+        varchar TASK_NAME
+    }
+    TEAM {
+        int TEAM_ID PK
+        varchar TEAM_NAME
+        varchar TEAM_LEADER
+        varchar EQUIPMENT
+        int PERSONNEL
+        int TASK_ID FK
+    }
+    EVACUATION {
+        int EVA_ID PK
+        varchar TRANSPORT
+        varchar LOCATION
+        varchar DESTINATION
+        int TEAM_ID FK
+        int AREA_ID FK
+    }
+    RESOURCES {
+        int RES_ID PK
+        int QUANTITY
+        varchar TYPE
+        int TEAM_ID FK
+    }
+    DONATION {
+        int DONATION_ID PK
+        varchar NAME
+        varchar TYPE
+        decimal AMOUNT
+        int AREA_ID FK
+    }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Relational Schema Section -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header bg-success text-white">
+          <h4>📋 Relational Schema (9 Tables)</h4>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+              <thead class="table-dark">
+                <tr>
+                  <th>Table Name</th>
+                  <th>Primary Key</th>
+                  <th>Foreign Keys</th>
+                  <th>Attributes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>EMERGENCY_EVENT</strong></td>
+                  <td>EMG_ID</td>
+                  <td>-</td>
+                  <td>DISASTER_TYPE, START_DATE</td>
+                </tr>
+                <tr>
+                  <td><strong>AFFECTED_AREA</strong></td>
+                  <td>AREA_ID</td>
+                  <td>EMG_ID → EMERGENCY_EVENT</td>
+                  <td>POPULATION, LOCATION, DAMAGE_EXTENT</td>
+                </tr>
+                <tr>
+                  <td><strong>AFFECTED_INDIVIDUAL</strong></td>
+                  <td>INDIVIDUAL_ID</td>
+                  <td>AREA_ID → AFFECTED_AREA</td>
+                  <td>NAME, INJURY_TYPE, SEVERITY</td>
+                </tr>
+                <tr>
+                  <td><strong>TASK</strong></td>
+                  <td>TASK_ID</td>
+                  <td>-</td>
+                  <td>TASK_NAME</td>
+                </tr>
+                <tr>
+                  <td><strong>EVENT_RESPONSE</strong></td>
+                  <td>TASK_ID, EMG_ID</td>
+                  <td>TASK_ID → TASK, EMG_ID → EMERGENCY_EVENT</td>
+                  <td>(M:N relationship table)</td>
+                </tr>
+                <tr>
+                  <td><strong>TEAM</strong></td>
+                  <td>TEAM_ID</td>
+                  <td>TASK_ID → TASK</td>
+                  <td>TEAM_NAME, TEAM_LEADER, EQUIPMENT, PERSONNEL</td>
+                </tr>
+                <tr>
+                  <td><strong>EVACUATION</strong></td>
+                  <td>EVA_ID</td>
+                  <td>TEAM_ID → TEAM, AREA_ID → AFFECTED_AREA</td>
+                  <td>TRANSPORT, LOCATION, DESTINATION</td>
+                </tr>
+                <tr>
+                  <td><strong>RESOURCES</strong></td>
+                  <td>RES_ID</td>
+                  <td>TEAM_ID → TEAM</td>
+                  <td>QUANTITY, TYPE</td>
+                </tr>
+                <tr>
+                  <td><strong>DONATION</strong></td>
+                  <td>DONATION_ID</td>
+                  <td>AREA_ID → AFFECTED_AREA</td>
+                  <td>NAME, TYPE, AMOUNT</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Normalization Section -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header bg-warning text-dark">
+          <h4>🎯 Normalization - 3NF Compliance</h4>
+        </div>
+        <div class="card-body">
+          <h5>✅ Normal Form Status: <span class="badge bg-success">3NF (Third Normal Form)</span></h5>
+          
+          <div class="accordion" id="normalizationAccordion">
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                  1NF - First Normal Form
+                </button>
+              </h2>
+              <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#normalizationAccordion">
+                <div class="accordion-body">
+                  <ul>
+                    <li>✅ All tables have atomic (indivisible) values</li>
+                    <li>✅ Each column contains values of a single type</li>
+                    <li>✅ Each column has a unique name</li>
+                    <li>✅ No repeating groups or arrays</li>
+                    <li><strong>Example:</strong> EQUIPMENT in TEAM table stores single value, not comma-separated list</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                  2NF - Second Normal Form
+                </button>
+              </h2>
+              <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#normalizationAccordion">
+                <div class="accordion-body">
+                  <ul>
+                    <li>✅ Already in 1NF</li>
+                    <li>✅ All non-key attributes are fully functionally dependent on primary key</li>
+                    <li>✅ No partial dependencies exist</li>
+                    <li><strong>Example:</strong> In AFFECTED_INDIVIDUAL, all attributes (NAME, INJURY_TYPE, SEVERITY) depend on INDIVIDUAL_ID, not just part of it</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+                  3NF - Third Normal Form
+                </button>
+              </h2>
+              <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#normalizationAccordion">
+                <div class="accordion-body">
+                  <ul>
+                    <li>✅ Already in 2NF</li>
+                    <li>✅ No transitive dependencies (non-key attributes don't depend on other non-key attributes)</li>
+                    <li>✅ Each non-key attribute depends ONLY on the primary key</li>
+                    <li><strong>Example:</strong> TEAM table references TASK_ID (FK) instead of storing TASK_NAME directly - eliminating transitive dependency</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Database Features Grid -->
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header bg-danger text-white">
+          <h5>🔧 Stored Procedures (5)</h5>
+        </div>
+        <div class="card-body">
+          <ol>
+            <li><code>GetTeamsByEvent</code> - Retrieve teams for specific emergency event</li>
+            <li><code>AddIndividual</code> - Insert affected individual record</li>
+            <li><code>GenerateEventReport</code> - Complete event statistics with aggregation</li>
+            <li><code>CheckResources</code> - View team resource allocation</li>
+            <li><code>GetIndividualsBySeverity</code> - Filter individuals by injury severity</li>
+          </ol>
+          <button class="btn btn-sm btn-outline-danger" onclick="window.location.href='/dashboard'">Test Procedures</button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h5>🔢 Functions (2)</h5>
+        </div>
+        <div class="card-body">
+          <ol>
+            <li><code>CountIndividuals(area_id)</code> - Returns total individuals in area</li>
+            <li><code>AreaSeverity(area_id)</code> - Calculates risk level based on population</li>
+          </ol>
+          <button class="btn btn-sm btn-outline-primary" onclick="window.location.href='/dashboard'">Test Functions</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header bg-success text-white">
+          <h5>👁️ Views (3)</h5>
+        </div>
+        <div class="card-body">
+          <ol>
+            <li><code>vw_event_dashboard</code> - Event overview with aggregated stats</li>
+            <li><code>vw_critical_areas</code> - High-risk areas with individual counts</li>
+            <li><code>vw_team_resources</code> - Team resource summary</li>
+          </ol>
+          <button class="btn btn-sm btn-outline-success" onclick="window.location.href='/dashboard'">View Data</button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header bg-warning text-dark">
+          <h5>🔔 Triggers (5)</h5>
+        </div>
+        <div class="card-body">
+          <ol>
+            <li><code>trg_high_donation</code> - Log donations > ₹50,000</li>
+            <li><code>trg_check_resource_qty</code> - Validate quantity > 0</li>
+            <li><code>trg_audit_individual</code> - Track severity changes</li>
+            <li><code>trg_check_team_size</code> - Limit personnel ≤ 50</li>
+            <li><code>trg_audit_area</code> - Track damage extent updates</li>
+          </ol>
+          <button class="btn btn-sm btn-outline-warning" onclick="window.location.href='/dashboard'">View Logs</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Management Section -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header bg-secondary text-white">
+          <h4>👥 User Management & Privileges</h4>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-bordered">
+              <thead class="table-secondary">
+                <tr>
+                  <th>Role</th>
+                  <th>Create</th>
+                  <th>Read</th>
+                  <th>Update</th>
+                  <th>Delete</th>
+                  <th>Special Privileges</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Admin</strong></td>
+                  <td>✅ All tables</td>
+                  <td>✅ All data</td>
+                  <td>✅ All records</td>
+                  <td>✅ All records</td>
+                  <td>User management, procedure execution, trigger control</td>
+                </tr>
+                <tr>
+                  <td><strong>Coordinator</strong></td>
+                  <td>✅ Limited</td>
+                  <td>✅ All data</td>
+                  <td>✅ Limited</td>
+                  <td>❌ No</td>
+                  <td>View reports, execute select procedures</td>
+                </tr>
+                <tr>
+                  <td><strong>Field_Worker</strong></td>
+                  <td>✅ Individuals, Donations</td>
+                  <td>✅ All data</td>
+                  <td>✅ Own records</td>
+                  <td>❌ No</td>
+                  <td>Add individuals, log donations</td>
+                </tr>
+                <tr>
+                  <td><strong>Student</strong></td>
+                  <td>❌ No</td>
+                  <td>✅ Views only</td>
+                  <td>❌ No</td>
+                  <td>❌ No</td>
+                  <td>Read-only access for learning</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Complex Queries Section -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header bg-info text-white">
+          <h4>🔍 Complex Queries Implementation</h4>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-4">
+              <div class="card border-primary mb-3">
+                <div class="card-header bg-primary text-white">Nested Query</div>
+                <div class="card-body">
+                  <p class="card-text"><small>Teams in Most Affected Disaster - Uses subquery to find event with highest population</small></p>
+                  <pre class="bg-light p-2"><code>SELECT t.TEAM_NAME 
+FROM TEAM t 
+WHERE EMG_ID = (
+  SELECT EMG_ID 
+  FROM AFFECTED_AREA 
+  GROUP BY EMG_ID 
+  ORDER BY SUM(POPULATION) DESC 
+  LIMIT 1
+)</code></pre>
+                </div>
+              </div>
+            </div>
+            
+            <div class="col-md-4">
+              <div class="card border-success mb-3">
+                <div class="card-header bg-success text-white">Join Query</div>
+                <div class="card-body">
+                  <p class="card-text"><small>Disaster Statistics - Joins 4 tables with LEFT JOIN</small></p>
+                  <pre class="bg-light p-2"><code>SELECT ee.DISASTER_TYPE,
+  COUNT(DISTINCT aa.AREA_ID),
+  SUM(aa.POPULATION)
+FROM EMERGENCY_EVENT ee
+LEFT JOIN AFFECTED_AREA aa
+  ON ee.EMG_ID = aa.EMG_ID
+GROUP BY ee.DISASTER_TYPE</code></pre>
+                </div>
+              </div>
+            </div>
+            
+            <div class="col-md-4">
+              <div class="card border-warning mb-3">
+                <div class="card-header bg-warning text-dark">Aggregate Query</div>
+                <div class="card-body">
+                  <p class="card-text"><small>Below Average Donations - Uses AVG, SUM, HAVING clause</small></p>
+                  <pre class="bg-light p-2"><code>SELECT AREA_ID, 
+  SUM(AMOUNT) as donations
+FROM DONATION
+GROUP BY AREA_ID
+HAVING donations < (
+  SELECT AVG(total)
+  FROM (SELECT SUM(AMOUNT) as total
+        FROM DONATION 
+        GROUP BY AREA_ID) s
+)</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="text-center mt-3">
+            <a href="/dashboard" class="btn btn-primary">Run These Queries in Dashboard</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default' });
+</script>
+{% endblock %}

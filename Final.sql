@@ -1,0 +1,486 @@
+-- DISASTER RESPONSE MANAGEMENT SYSTEM
+-- Database: DisasterResponseDB
+
+DROP DATABASE IF EXISTS DisasterResponseDB;
+CREATE DATABASE DisasterResponseDB;
+USE DisasterResponseDB;
+
+-- 1️⃣ EMERGENCY_EVENT TABLE
+CREATE TABLE EMERGENCY_EVENT (
+    EMG_ID INT PRIMARY KEY,
+    DISASTER_TYPE VARCHAR(50),
+    START_DATE DATE
+);
+
+-- 2️⃣ AFFECTED_AREA TABLE
+CREATE TABLE AFFECTED_AREA (
+    AREA_ID INT PRIMARY KEY,
+    POPULATION INT,
+    LOCATION VARCHAR(100),
+    DAMAGE_EXTENT VARCHAR(100),
+    EMG_ID INT,
+    FOREIGN KEY (EMG_ID) REFERENCES EMERGENCY_EVENT(EMG_ID)
+);
+
+-- 3️⃣ AFFECTED_INDIVIDUAL TABLE
+CREATE TABLE AFFECTED_INDIVIDUAL (
+    INDIVIDUAL_ID INT PRIMARY KEY,
+    NAME VARCHAR(100),
+    INJURY_TYPE VARCHAR(50),
+    SEVERITY VARCHAR(30),
+    AREA_ID INT,
+    FOREIGN KEY (AREA_ID) REFERENCES AFFECTED_AREA(AREA_ID)
+);
+
+-- 4️⃣ TASK TABLE
+CREATE TABLE TASK (
+    TASK_ID INT PRIMARY KEY,
+    TASK_NAME VARCHAR(100)
+);
+
+-- 5️⃣ EVENT_RESPONSE TABLE
+CREATE TABLE EVENT_RESPONSE (
+    TASK_ID INT,
+    EMG_ID INT,
+    PRIMARY KEY (TASK_ID, EMG_ID),
+    FOREIGN KEY (TASK_ID) REFERENCES TASK(TASK_ID),
+    FOREIGN KEY (EMG_ID) REFERENCES EMERGENCY_EVENT(EMG_ID)
+);
+
+-- 6️⃣ TEAM TABLE
+CREATE TABLE TEAM (
+    TEAM_ID INT PRIMARY KEY,
+    TEAM_NAME VARCHAR(100),
+    TEAM_LEADER VARCHAR(100),
+    EQUIPMENT VARCHAR(200),
+    PERSONNEL INT,
+    TASK_ID INT,
+    FOREIGN KEY (TASK_ID) REFERENCES TASK(TASK_ID)
+);
+
+-- 7️⃣ EVACUATION TABLE
+CREATE TABLE EVACUATION (
+    EVA_ID INT PRIMARY KEY,
+    TRANSPORT VARCHAR(50),
+    LOCATION VARCHAR(100),
+    DESTINATION VARCHAR(100),
+    TEAM_ID INT,
+    AREA_ID INT,
+    FOREIGN KEY (TEAM_ID) REFERENCES TEAM(TEAM_ID),
+    FOREIGN KEY (AREA_ID) REFERENCES AFFECTED_AREA(AREA_ID)
+);
+
+-- 8️⃣ RESOURCES TABLE
+CREATE TABLE RESOURCES (
+    RES_ID INT PRIMARY KEY,
+    QUANTITY INT,
+    TYPE VARCHAR(50),
+    TEAM_ID INT,
+    FOREIGN KEY (TEAM_ID) REFERENCES TEAM(TEAM_ID)
+);
+
+-- 9️⃣ DONATION TABLE
+CREATE TABLE DONATION (
+    DONATION_ID INT PRIMARY KEY,
+    NAME VARCHAR(100),
+    TYPE VARCHAR(50),
+    AMOUNT DECIMAL(12,2),
+    AREA_ID INT,
+    FOREIGN KEY (AREA_ID) REFERENCES AFFECTED_AREA(AREA_ID)
+);
+
+-- ✅ INSERT DATA
+
+INSERT INTO EMERGENCY_EVENT VALUES
+(101, 'Flood', '2025-01-05'),
+(102, 'Earthquake', '2025-02-12'),
+(103, 'Cyclone', '2025-03-20');
+
+INSERT INTO AFFECTED_AREA VALUES
+(1, 5000, 'City Center', 'High', 101),
+(2, 3200, 'Riverside', 'Severe', 101),
+(3, 2100, 'Old Town', 'Moderate', 102),
+(4, 4500, 'Hillside', 'Critical', 102),
+(5, 2700, 'Coastal Area', 'High', 103),
+(6, 3500, 'Port Zone', 'Severe', 103);
+
+INSERT INTO AFFECTED_INDIVIDUAL VALUES
+(1001, 'Rohan Kumar', 'Fracture', 'Severe', 1),
+(1002, 'Asha Singh', 'Minor', 'Low', 1),
+(1003, 'Karan Mehta', 'Head Injury', 'High', 2),
+(1004, 'Sara Ali', 'Burns', 'Moderate', 3),
+(1005, 'Vishal Patil', 'Crush Injury', 'Critical', 4),
+(1006, 'Priya Sharma', 'Shock', 'Low', 5),
+(1007, 'Meena Das', 'Drowning Risk', 'High', 2),
+(1008, 'Anil Kumar', 'Sprain', 'Low', 6);
+
+INSERT INTO TASK VALUES
+(201, 'Medical Assistance'),
+(202, 'Search and Rescue'),
+(203, 'Food Distribution'),
+(204, 'Supply Delivery'),
+(205, 'Evacuation Assistance');
+
+INSERT INTO EVENT_RESPONSE VALUES
+(201, 101),
+(202, 101),
+(203, 101),
+(202, 102),
+(204, 102),
+(205, 103),
+(201, 103),
+(203, 103);
+
+INSERT INTO TEAM VALUES
+(301, 'Alpha Team', 'Rajesh Kumar', 'Ambulance, First Aid Kits', 15, 201),
+(302, 'Bravo Team', 'Anita Rao', 'Rescue Boats, Radios', 20, 202),
+(303, 'Charlie Team', 'Imran Khan', 'Food Trucks, Water Bottles', 10, 203),
+(304, 'Delta Team', 'Sonia Mehta', 'Medicine Kits, Stretchers', 18, 201),
+(305, 'Eagle Team', 'Henry Joy', 'Buses, Safety Gear', 25, 205);
+
+INSERT INTO EVACUATION VALUES
+(401, 'Boat', 'Riverside', 'Safe Camp 1', 302, 2),
+(402, 'Bus', 'City Center', 'Hospital Zone', 305, 1),
+(403, 'Helicopter', 'Hillside', 'Defense Base', 302, 4);
+
+INSERT INTO RESOURCES VALUES
+(501, 200, 'Medicine Kits', 301),
+(502, 50, 'Rescue Boats', 302),
+(503, 500, 'Food Packs', 303),
+(504, 150, 'Water Bottles', 303),
+(505, 10, 'Buses', 305);
+
+INSERT INTO DONATION VALUES
+(601, 'Red Cross', 'Money', 200000.00, 1),
+(602, 'WHO', 'Medical Supplies', 50000.00, 3),
+(603, 'UNICEF', 'Food Supplies', 75000.00, 2),
+(604, 'ONGC', 'Rescue Equipment', 90000.00, 5),
+(605, 'NGO Alliance', 'Shelter Tents', 60000.00, 4);
+
+SHOW TABLES;
+
+SELECT * FROM EMERGENCY_EVENT;
+SELECT * FROM AFFECTED_AREA;
+SELECT * FROM AFFECTED_INDIVIDUAL;
+SELECT * FROM TASK;
+SELECT * FROM EVENT_RESPONSE;
+SELECT * FROM TEAM;
+SELECT * FROM EVACUATION;
+SELECT * FROM RESOURCES;
+SELECT * FROM DONATION;
+
+-- AUXILIARY TABLES (USER & LOGS)
+CREATE TABLE USER (
+    USER_ID INT PRIMARY KEY AUTO_INCREMENT,
+    USERNAME VARCHAR(50) UNIQUE NOT NULL,
+    ROLE ENUM('Admin', 'Coordinator', 'Field_Worker', 'Student') DEFAULT 'Field_Worker',
+    PASSWORD VARCHAR(255),
+    CREATED_DATE DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE AUDIT_LOG (
+    LOG_ID INT PRIMARY KEY AUTO_INCREMENT,
+    TABLE_NAME VARCHAR(50),
+    OPERATION VARCHAR(10),
+    RECORD_ID INT,
+    USER_ID INT,
+    TIMESTAMP DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (USER_ID) REFERENCES USER(USER_ID)
+);
+
+CREATE TABLE DONATION_LOG (
+    LOG_ID INT AUTO_INCREMENT PRIMARY KEY,
+    DONATION_ID INT,
+    NAME VARCHAR(100),
+    AMOUNT DECIMAL(12,2),
+    LOG_DATE DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO USER (USERNAME, ROLE, PASSWORD) VALUES
+('admin_raj', 'Admin', NULL),
+('coord_anita', 'Coordinator', NULL),
+('field_karan', 'Field_Worker', NULL);
+
+-- STORED PROCEDURES (5)
+-- Procedure 1: Get Teams by Event
+DELIMITER $$
+CREATE PROCEDURE GetTeamsByEvent(IN event_id INT)
+BEGIN
+    SELECT TEAM.TEAM_NAME, TEAM.TEAM_LEADER, TASK.TASK_NAME
+    FROM TEAM
+    JOIN TASK ON TEAM.TASK_ID = TASK.TASK_ID
+    JOIN EVENT_RESPONSE ON TASK.TASK_ID = EVENT_RESPONSE.TASK_ID
+    WHERE EVENT_RESPONSE.EMG_ID = event_id;
+END$$
+DELIMITER ;
+
+-- Procedure 2: Add Individual
+DELIMITER $$
+CREATE PROCEDURE AddIndividual(
+    IN pid INT,
+    IN pname VARCHAR(100),
+    IN pinjury VARCHAR(50),
+    IN severity VARCHAR(30),
+    IN area INT
+)
+BEGIN
+    INSERT INTO AFFECTED_INDIVIDUAL VALUES (pid, pname, pinjury, severity, area);
+END$$
+DELIMITER ;
+
+-- Procedure 3: Generate Event Report
+DELIMITER $$
+CREATE PROCEDURE GenerateEventReport(IN event_id INT)
+BEGIN
+    SELECT 
+        ee.EMG_ID, ee.DISASTER_TYPE, ee.START_DATE,
+        COUNT(DISTINCT aa.AREA_ID) AS Total_Areas,
+        SUM(aa.POPULATION) AS Total_Population,
+        COUNT(DISTINCT ai.INDIVIDUAL_ID) AS Total_Individuals,
+        COALESCE(SUM(d.AMOUNT), 0) AS Total_Donations
+    FROM EMERGENCY_EVENT ee
+    LEFT JOIN AFFECTED_AREA aa ON ee.EMG_ID = aa.EMG_ID
+    LEFT JOIN AFFECTED_INDIVIDUAL ai ON aa.AREA_ID = ai.AREA_ID
+    LEFT JOIN DONATION d ON aa.AREA_ID = d.AREA_ID
+    WHERE ee.EMG_ID = event_id
+    GROUP BY ee.EMG_ID, ee.DISASTER_TYPE, ee.START_DATE;
+END$$
+DELIMITER ;
+
+-- Procedure 4: Check Resources
+DELIMITER $$
+CREATE PROCEDURE CheckResources(IN team_id INT)
+BEGIN
+    SELECT 
+        t.TEAM_NAME, t.TEAM_LEADER,
+        r.TYPE AS Resource_Type, r.QUANTITY,
+        ta.TASK_NAME
+    FROM TEAM t
+    LEFT JOIN RESOURCES r ON t.TEAM_ID = r.TEAM_ID
+    JOIN TASK ta ON t.TASK_ID = ta.TASK_ID
+    WHERE t.TEAM_ID = team_id;
+END$$
+DELIMITER ;
+
+-- Procedure 5: Get Individuals by Severity
+DELIMITER $$
+CREATE PROCEDURE GetIndividualsBySeverity(IN sev VARCHAR(30))
+BEGIN
+    SELECT ai.INDIVIDUAL_ID, ai.NAME, ai.INJURY_TYPE, ai.SEVERITY,
+           aa.LOCATION, aa.DAMAGE_EXTENT
+    FROM AFFECTED_INDIVIDUAL ai
+    JOIN AFFECTED_AREA aa ON ai.AREA_ID = aa.AREA_ID
+    WHERE ai.SEVERITY = sev
+    ORDER BY ai.NAME;
+END$$
+DELIMITER ;
+
+-- 🔢 FUNCTIONS (2)
+-- Function 1: Count Individuals
+DELIMITER $$
+CREATE FUNCTION CountIndividuals(area INT)
+RETURNS INT
+DETERMINISTIC
+BEGIN
+    DECLARE total INT;
+    SELECT COUNT(*) INTO total
+    FROM AFFECTED_INDIVIDUAL
+    WHERE AREA_ID = area;
+    RETURN total;
+END$$
+DELIMITER ;
+
+-- Function 2: Area Severity
+DELIMITER $$
+CREATE FUNCTION AreaSeverity(area INT)
+RETURNS VARCHAR(50)
+DETERMINISTIC
+BEGIN
+    DECLARE pop INT;
+    DECLARE severity VARCHAR(50);
+
+    SELECT POPULATION INTO pop FROM AFFECTED_AREA WHERE AREA_ID = area;
+
+    IF pop > 4000 THEN
+        SET severity = 'High Risk Zone';
+    ELSEIF pop BETWEEN 2500 AND 4000 THEN
+        SET severity = 'Moderate Risk Zone';
+    ELSE
+        SET severity = 'Low Risk Zone';
+    END IF;
+
+    RETURN severity;
+END$$
+DELIMITER ;
+
+-- � VIEWS (3)
+-- View 1: Event Dashboard
+CREATE VIEW vw_event_dashboard AS
+SELECT 
+    ee.EMG_ID, ee.DISASTER_TYPE, ee.START_DATE,
+    COUNT(DISTINCT aa.AREA_ID) AS affected_areas,
+    SUM(aa.POPULATION) AS total_population,
+    COUNT(DISTINCT ai.INDIVIDUAL_ID) AS affected_individuals
+FROM EMERGENCY_EVENT ee
+LEFT JOIN AFFECTED_AREA aa ON ee.EMG_ID = aa.EMG_ID
+LEFT JOIN AFFECTED_INDIVIDUAL ai ON aa.AREA_ID = ai.AREA_ID
+GROUP BY ee.EMG_ID, ee.DISASTER_TYPE, ee.START_DATE;
+
+-- View 2: Critical Areas Overview
+CREATE VIEW vw_critical_areas AS
+SELECT 
+    aa.AREA_ID, aa.LOCATION, aa.POPULATION, aa.DAMAGE_EXTENT,
+    ee.DISASTER_TYPE,
+    COUNT(ai.INDIVIDUAL_ID) AS total_individuals,
+    SUM(CASE WHEN ai.SEVERITY = 'Critical' THEN 1 ELSE 0 END) AS critical_cases
+FROM AFFECTED_AREA aa
+JOIN EMERGENCY_EVENT ee ON aa.EMG_ID = ee.EMG_ID
+LEFT JOIN AFFECTED_INDIVIDUAL ai ON aa.AREA_ID = ai.AREA_ID
+GROUP BY aa.AREA_ID, aa.LOCATION, aa.POPULATION, aa.DAMAGE_EXTENT, ee.DISASTER_TYPE;
+
+-- View 3: Team Resource Summary
+CREATE VIEW vw_team_resources AS
+SELECT 
+    t.TEAM_NAME, t.TEAM_LEADER, ta.TASK_NAME,
+    COUNT(r.RES_ID) AS resource_types,
+    SUM(r.QUANTITY) AS total_quantity
+FROM TEAM t
+JOIN TASK ta ON t.TASK_ID = ta.TASK_ID
+LEFT JOIN RESOURCES r ON t.TEAM_ID = r.TEAM_ID
+GROUP BY t.TEAM_NAME, t.TEAM_LEADER, ta.TASK_NAME;
+
+-- 🔍 COMPLEX QUERIES (3)
+-- Query 1: Aggregation with Joins - Disaster Statistics
+SELECT 
+    ee.DISASTER_TYPE,
+    COUNT(DISTINCT aa.AREA_ID) AS affected_areas,
+    SUM(aa.POPULATION) AS total_population,
+    COUNT(DISTINCT ai.INDIVIDUAL_ID) AS reported_individuals,
+    COALESCE(SUM(d.AMOUNT), 0) AS total_donations
+FROM EMERGENCY_EVENT ee
+LEFT JOIN AFFECTED_AREA aa ON ee.EMG_ID = aa.EMG_ID
+LEFT JOIN AFFECTED_INDIVIDUAL ai ON aa.AREA_ID = ai.AREA_ID
+LEFT JOIN DONATION d ON aa.AREA_ID = d.AREA_ID
+GROUP BY ee.DISASTER_TYPE
+ORDER BY total_population DESC;
+
+-- Query 2: Subquery - Areas with Below Average Donations Per Capita
+SELECT 
+    aa.AREA_ID, aa.LOCATION, aa.POPULATION,
+    COALESCE(SUM(d.AMOUNT), 0) AS total_donations,
+    ROUND(COALESCE(SUM(d.AMOUNT), 0) / aa.POPULATION, 2) AS per_capita
+FROM AFFECTED_AREA aa
+LEFT JOIN DONATION d ON aa.AREA_ID = d.AREA_ID
+GROUP BY aa.AREA_ID, aa.LOCATION, aa.POPULATION
+HAVING per_capita < (
+    SELECT AVG(amt / pop)
+    FROM (
+        SELECT COALESCE(SUM(d2.AMOUNT), 1) AS amt, aa2.POPULATION AS pop
+        FROM AFFECTED_AREA aa2
+        LEFT JOIN DONATION d2 ON aa2.AREA_ID = d2.AREA_ID
+        GROUP BY aa2.AREA_ID, aa2.POPULATION
+    ) AS avg_calc
+)
+ORDER BY per_capita ASC;
+
+-- Query 3: Nested Query - Teams in Most Affected Disaster
+SELECT t.TEAM_NAME, t.TEAM_LEADER, ta.TASK_NAME, t.PERSONNEL
+FROM TEAM t
+JOIN TASK ta ON t.TASK_ID = ta.TASK_ID
+JOIN EVENT_RESPONSE er ON ta.TASK_ID = er.TASK_ID
+WHERE er.EMG_ID = (
+    SELECT ee.EMG_ID
+    FROM EMERGENCY_EVENT ee
+    JOIN AFFECTED_AREA aa ON ee.EMG_ID = aa.EMG_ID
+    GROUP BY ee.EMG_ID
+    ORDER BY SUM(aa.POPULATION) DESC
+    LIMIT 1
+);
+
+-- � TRIGGERS (5)
+-- Trigger 1: High Donation Log
+DELIMITER $$
+CREATE TRIGGER trg_high_donation
+AFTER INSERT ON DONATION
+FOR EACH ROW
+BEGIN
+    IF NEW.AMOUNT > 50000 THEN
+        INSERT INTO DONATION_LOG (DONATION_ID, NAME, AMOUNT)
+        VALUES (NEW.DONATION_ID, NEW.NAME, NEW.AMOUNT);
+    END IF;
+END$$
+DELIMITER ;
+
+-- Trigger 2: Check Resource Quantity
+DELIMITER $$
+CREATE TRIGGER trg_check_resource_qty
+BEFORE INSERT ON RESOURCES
+FOR EACH ROW
+BEGIN
+    IF NEW.QUANTITY <= 0 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Quantity must be greater than 0';
+    END IF;
+END$$
+DELIMITER ;
+
+-- Trigger 3: Audit Individual Updates
+DELIMITER $$
+CREATE TRIGGER trg_audit_individual
+AFTER UPDATE ON AFFECTED_INDIVIDUAL
+FOR EACH ROW
+BEGIN
+    IF NEW.SEVERITY != OLD.SEVERITY THEN
+        INSERT INTO AUDIT_LOG (TABLE_NAME, OPERATION, RECORD_ID, USER_ID)
+        VALUES ('AFFECTED_INDIVIDUAL', 'UPDATE', NEW.INDIVIDUAL_ID, @current_user_id);
+    END IF;
+END$$
+DELIMITER ;
+
+-- Trigger 4: Validate Team Size
+DELIMITER $$
+CREATE TRIGGER trg_check_team_size
+BEFORE INSERT ON TEAM
+FOR EACH ROW
+BEGIN
+    IF NEW.PERSONNEL > 50 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Team personnel cannot exceed 50';
+    END IF;
+END$$
+DELIMITER ;
+
+-- Trigger 5: Audit Area Updates
+DELIMITER $$
+CREATE TRIGGER trg_audit_area
+AFTER UPDATE ON AFFECTED_AREA
+FOR EACH ROW
+BEGIN
+    IF NEW.DAMAGE_EXTENT != OLD.DAMAGE_EXTENT THEN
+        INSERT INTO AUDIT_LOG (TABLE_NAME, OPERATION, RECORD_ID, USER_ID)
+        VALUES ('AFFECTED_AREA', 'UPDATE', NEW.AREA_ID, @current_user_id);
+    END IF;
+END$$
+DELIMITER ;
+
+-- ✅ TEST ALL FEATURES
+-- Test Views
+SELECT * FROM vw_event_dashboard;
+SELECT * FROM vw_critical_areas;
+SELECT * FROM vw_team_resources;
+
+-- Test Procedures
+CALL GetTeamsByEvent(101);
+CALL GenerateEventReport(101);
+CALL CheckResources(301);
+CALL GetIndividualsBySeverity('Critical');
+
+-- Test Functions
+SELECT CountIndividuals(1) AS Individuals_In_Area_1;
+SELECT AreaSeverity(2) AS Area_2_Risk_Level;
+
+-- Test Auxiliary Tables
+SELECT * FROM USER;
+SELECT * FROM AUDIT_LOG;
+SELECT * FROM DONATION_LOG;
+

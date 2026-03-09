@@ -1,0 +1,40 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card shadow">
+      <div class="card-header bg-success text-white text-center">
+        <h3 class="mb-0">➕ Create Account</h3>
+      </div>
+      <div class="card-body p-4">
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label fw-bold">👤 Username</label>
+            <input name="username" class="form-control form-control-lg" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">🎭 Role</label>
+            <select name="role" class="form-select form-select-lg" required>
+              {% for r in roles %}
+                <option value="{{ r }}">{{ r }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">🔒 Password</label>
+            <input name="password" type="password" class="form-control form-control-lg" required />
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-bold">🔒 Confirm Password</label>
+            <input name="password2" type="password" class="form-control form-control-lg" required />
+          </div>
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-success btn-lg">✅ Create Account</button>
+            <a class="btn btn-outline-primary" href="{{ url_for('login') }}">🔙 Back to Login</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

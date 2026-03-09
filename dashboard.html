@@ -1,0 +1,395 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="container-fluid">
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card bg-primary text-white">
+        <div class="card-body">
+          <h2>🛡️ Disaster Response Dashboard</h2>
+          <p class="mb-0">Welcome, <strong>{{ user }}</strong> | Role: <strong>{{ role }}</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="row mb-4" id="stats-cards">
+    <div class="col-md-2">
+      <div class="card text-white bg-danger">
+        <div class="card-body text-center">
+          <h1 id="events-count">-</h1>
+          <p>🔥 Emergency Events</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="card text-white bg-warning">
+        <div class="card-body text-center">
+          <h1 id="areas-count">-</h1>
+          <p>📍 Affected Areas</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="card text-white bg-info">
+        <div class="card-body text-center">
+          <h1 id="individuals-count">-</h1>
+          <p>👥 Individuals</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="card text-white bg-success">
+        <div class="card-body text-center">
+          <h1 id="teams-count">-</h1>
+          <p>🛡️ Response Teams</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-white bg-secondary">
+        <div class="card-body text-center">
+          <h1 id="donations-count">-</h1>
+          <p>💰 Total Donations</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Selection -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h4>📊 Database Views</h4>
+        </div>
+        <div class="card-body">
+          <div class="btn-group" role="group">
+            <button class="btn btn-outline-primary" onclick="loadView('event_dashboard')">📊 Event Dashboard</button>
+            <button class="btn btn-outline-danger" onclick="loadView('critical_areas')">🔥 Critical Areas</button>
+            <button class="btn btn-outline-success" onclick="loadView('team_resources')">🛡️ Team Resources</button>
+            <button class="btn btn-outline-info" onclick="loadView('users')">👥 Users</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Display -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h4 id="view-title">Select a view to display data</h4>
+        </div>
+        <div class="card-body">
+          <div id="loading" style="display: none;" class="text-center">
+            <div class="spinner-border" role="status">
+              <span class="sr-only">Loading...</span>
+            </div>
+          </div>
+          <div id="data-table"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Procedure Calls -->
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header bg-info text-white">
+          <h4>📋 Stored Procedures</h4>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <button class="btn btn-info mb-2 w-100" onclick="callProcedure('GetTeamsByEvent')">Get Teams by Event</button>
+            </div>
+            <div class="col-md-6">
+              <button class="btn btn-success mb-2 w-100" onclick="callProcedure('GenerateEventReport')">Generate Event Report</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Complex Queries Section (for Rubric) -->
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header bg-warning text-dark">
+          <h4>🔍 Complex Queries</h4>
+        </div>
+        <div class="card-body">
+          <p class="text-muted mb-3">These queries demonstrate advanced SQL features for the evaluation rubric</p>
+          <div class="row">
+            <div class="col-md-4">
+              <div class="card border-primary mb-2">
+                <div class="card-body">
+                  <h6>1️⃣ Join + Aggregate Query</h6>
+                  <p class="small">Disaster statistics with multiple LEFT JOINs and GROUP BY</p>
+                  <button class="btn btn-primary btn-sm w-100" onclick="runQuery('disaster_stats')">Run Query</button>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card border-success mb-2">
+                <div class="card-body">
+                  <h6>2️⃣ Nested Query</h6>
+                  <p class="small">Teams in most affected disaster (subquery finds event)</p>
+                  <button class="btn btn-success btn-sm w-100" onclick="runQuery('affected_teams')">Run Query</button>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card border-warning mb-2">
+                <div class="card-body">
+                  <h6>3️⃣ Aggregate with Subquery</h6>
+                  <p class="small">Areas with below-average donations (HAVING + AVG)</p>
+                  <button class="btn btn-warning btn-sm w-100" onclick="runQuery('below_avg_donations')">Run Query</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Triggers Section -->
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header text-white" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+          <h4>🔔 Database Triggers</h4>
+        </div>
+        <div class="card-body" style="background-color: #f8f9fa;">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <button class="btn w-100 text-white fw-bold shadow" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50px; padding: 12px;" onclick="viewTriggerLogs('audit')">📊 View Audit Log</button>
+            </div>
+            <div class="col-md-6">
+              <button class="btn w-100 text-white fw-bold shadow" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); border-radius: 50px; padding: 12px;" onclick="viewTriggerLogs('donation')">💰 View Donation Log</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Load statistics on page load
+document.addEventListener('DOMContentLoaded', function() {
+  loadStats();
+});
+
+async function loadStats() {
+  try {
+    const response = await fetch('/api/stats', {
+      credentials: 'include'
+    });
+    const data = await response.json();
+    
+    if (data.success && data.data.stats) {
+      const stats = data.data.stats;
+      document.getElementById('events-count').textContent = stats.emergency_events || '0';
+      document.getElementById('areas-count').textContent = stats.affected_areas || '0';
+      document.getElementById('individuals-count').textContent = stats.individuals || '0';
+      document.getElementById('teams-count').textContent = stats.teams || '0';
+      const donations = stats.total_donations || 0;
+      document.getElementById('donations-count').textContent = donations > 0 ? '₹' + donations.toLocaleString() : '₹0';
+    }
+  } catch (error) {
+    console.error('Error loading stats:', error);
+  }
+}
+
+async function loadView(viewName) {
+  const loading = document.getElementById('loading');
+  const dataTable = document.getElementById('data-table');
+  const viewTitle = document.getElementById('view-title');
+  
+  loading.style.display = 'block';
+  dataTable.innerHTML = '';
+  viewTitle.textContent = 'Loading...';
+  
+  try {
+    const response = await fetch(`/api/view/${viewName}`, {
+      credentials: 'include'
+    });
+    const data = await response.json();
+    
+    if (data.success && data.data) {
+      viewTitle.textContent = viewName.replace('_', ' ').toUpperCase();
+      displayTable(data.data.columns, data.data.rows);
+    } else {
+      dataTable.innerHTML = `<div class="alert alert-warning">${data.message || 'No data available'}</div>`;
+    }
+  } catch (error) {
+    dataTable.innerHTML = `<div class="alert alert-danger">Error loading data: ${error.message}</div>`;
+  } finally {
+    loading.style.display = 'none';
+  }
+}
+
+function displayTable(columns, rows) {
+  const dataTable = document.getElementById('data-table');
+  
+  if (!rows || rows.length === 0) {
+    dataTable.innerHTML = '<div class="alert alert-info">No data found</div>';
+    return;
+  }
+  
+  let html = '<div class="table-responsive"><table class="table table-striped table-hover">';
+  
+  // Header
+  html += '<thead class="thead-dark"><tr>';
+  columns.forEach(col => {
+    html += `<th>${col}</th>`;
+  });
+  html += '</tr></thead>';
+  
+  // Body
+  html += '<tbody>';
+  rows.forEach(row => {
+    html += '<tr>';
+    Object.values(row).forEach(cell => {
+      html += `<td>${cell || ''}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table></div>';
+  
+  dataTable.innerHTML = html;
+}
+
+async function callProcedure(procName) {
+  let params = [];
+  
+  // Get parameters based on procedure
+  if (procName === 'GetTeamsByEvent') {
+    const eventId = prompt('Enter Event ID:', '101');
+    if (!eventId) return;
+    params = [parseInt(eventId)];
+  } else if (procName === 'GenerateEventReport') {
+    const eventId = prompt('Enter Event ID:', '101');
+    if (!eventId) return;
+    params = [parseInt(eventId)];
+  }
+  
+  try {
+    const response = await fetch(`/api/proc/${procName}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      credentials: 'include',
+      body: JSON.stringify({ params: params })
+    });
+    
+    const data = await response.json();
+    
+    if (data.success && data.data.results) {
+      // Display first result set
+      const result = data.data.results[0];
+      if (result) {
+        document.getElementById('view-title').textContent = `PROCEDURE: ${procName}`;
+        displayTable(result.columns, result.rows.map(row => {
+          // Convert array to object
+          const obj = {};
+          result.columns.forEach((col, i) => {
+            obj[col] = row[i];
+          });
+          return obj;
+        }));
+      }
+    } else {
+      alert('Error: ' + (data.message || 'Procedure failed'));
+    }
+  } catch (error) {
+    alert('Error calling procedure: ' + error.message);
+  }
+}
+
+// Run complex query
+async function runQuery(queryType) {
+  const loading = document.getElementById('loading');
+  const dataTable = document.getElementById('data-table');
+  const viewTitle = document.getElementById('view-title');
+  
+  loading.style.display = 'block';
+  dataTable.innerHTML = '';
+  
+  const queryNames = {
+    'disaster_stats': 'Disaster Statistics (Join + Aggregate)',
+    'affected_teams': 'Teams in Most Affected Disaster (Nested Query)',
+    'below_avg_donations': 'Below Average Donations (Aggregate + Subquery)'
+  };
+  
+  viewTitle.textContent = queryNames[queryType] || 'Query Results';
+  
+  try {
+    const response = await fetch(`/api/query/${queryType}`, {
+      credentials: 'include'
+    });
+    const data = await response.json();
+    
+    if (data.success && data.data) {
+      displayTable(data.data.columns, data.data.rows);
+    } else {
+      dataTable.innerHTML = `<div class="alert alert-warning">${data.message || 'No data available'}</div>`;
+    }
+  } catch (error) {
+    dataTable.innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+  } finally {
+    loading.style.display = 'none';
+  }
+}
+
+// View trigger logs
+async function viewTriggerLogs(logType) {
+  const loading = document.getElementById('loading');
+  const dataTable = document.getElementById('data-table');
+  const viewTitle = document.getElementById('view-title');
+  
+  loading.style.display = 'block';
+  dataTable.innerHTML = '';
+  
+  if (logType === 'audit') {
+    viewTitle.textContent = '📊 Audit Log';
+  } else if (logType === 'donation') {
+    viewTitle.textContent = '💰 High Value Donations (> ₹50,000)';
+  }
+  
+  try {
+    const response = await fetch(`/api/trigger/logs/${logType}`, {
+      credentials: 'include'
+    });
+    const data = await response.json();
+    
+    if (data.success && data.data) {
+      displayTable(data.data.columns, data.data.rows);
+    } else {
+      dataTable.innerHTML = `<div class="alert alert-warning">${data.message || 'No data available'}</div>`;
+    }
+  } catch (error) {
+    dataTable.innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+  } finally {
+    loading.style.display = 'none';
+  }
+}
+
+// Logout function
+function logout() {
+  fetch('/api/logout', {
+    method: 'POST',
+    credentials: 'include'
+  }).then(() => {
+    window.location.href = '/login';
+  });
+}
+</script>
+{% endblock %}
